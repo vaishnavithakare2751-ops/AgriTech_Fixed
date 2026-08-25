@@ -1,0 +1,7 @@
+flask
+joblib
+numpy
+pillow
+scikit-learn
+werkzeug
+tensorflow
