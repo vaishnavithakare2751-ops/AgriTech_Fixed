@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+{% block title %}Live Dashboard - AgriTech{% endblock %}
+{% block page_title %}📊 Live Sensor Dashboard{% endblock %}
+{% block extra_style %}
+.sensor-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;transition:.3s;position:relative;overflow:hidden}
+.sensor-card:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,200,81,.15)}
+.sensor-val{font-size:36px;font-weight:800;margin:8px 0 2px}
+.sensor-unit{font-size:13px;color:var(--white)}
+.sensor-label{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:600}
+.sensor-icon{font-size:32px;margin-bottom:10px}
+.sensor-bar{height:4px;border-radius:2px;margin-top:12px;background:var(--border)}
+.sensor-bar-fill{height:100%;border-radius:2px;transition:width 1s ease}
+.timestamp-badge{background:rgba(0,200,81,.12);border:1px solid rgba(0,200,81,.3);border-radius:10px;padding:4px 14px;font-size:12px;color:#00c851}
+.chart-wrap{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+.npk-bar{height:20px;border-radius:6px;margin-bottom:6px;transition:width 1s ease;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:600;color:#fff;min-width:40px}
+{% endblock %}
+{% block content %}
+<!-- Header row -->
+<div class="d-flex justify-content-between align-items-center mb-4 fade-in-up">
+  <div>
+    <h4 class="text-white fw-700 mb-1">7-in-1 NPK Sensor — Real-time Data</h4>
+    <p class="text-white small mb-0">ESP32 → WiFi → AgriTech Server | Auto-refresh every 5s</p>
+  </div>
+  <div class="d-flex gap-2 align-items-center">
+    <span class="timestamp-badge" id="last-update">Last update: —</span>
+    <button class="btn btn-sm btn-outline-primary" onclick="fetchNow()"><i class="fas fa-sync-alt me-1"></i>Refresh</button>
+    <!-- Language toggle hint -->
+    <button class="btn btn-sm" style="background:rgba(255,193,7,.15);border:1px solid rgba(255,193,7,.3);color:#ffc107" onclick="toggleLanguage()">🌐 मराठी / EN</button>
+  </div>
+</div>
+
+<!-- 8 Sensor Cards -->
+<div class="row g-3 mb-4 fade-in-up delay-1">
+  <div class="col-6 col-md-3">
+    <div class="sensor-card text-center">
+      <div class="sensor-icon">🌡️</div>
+      <div class="sensor-label" data-translate="Temperature">Temperature</div>
+      <div class="sensor-val text-warning" id="val-temp">—</div>
+      <div class="sensor-unit">°C</div>
+      <div class="sensor-bar"><div class="sensor-bar-fill" id="bar-temp" style="width:0%;background:linear-gradient(90deg,#ff9800,#f44336)"></div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="sensor-card text-center">
+      <div class="sensor-icon">💧</div>
+      <div class="sensor-label" data-translate="Humidity">Humidity</div>
+      <div class="sensor-val text-info" id="val-hum">—</div>
+      <div class="sensor-unit">%</div>
+      <div class="sensor-bar"><div class="sensor-bar-fill" id="bar-hum" style="width:0%;background:linear-gradient(90deg,#00b4d8,#0077b6)"></div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="sensor-card text-center">
+      <div class="sensor-icon">🧪</div>
+      <div class="sensor-label">Soil pH</div>
+      <div class="sensor-val text-success" id="val-ph">—</div>
+      <div class="sensor-unit">pH</div>
+      <div class="sensor-bar"><div class="sensor-bar-fill" id="bar-ph" style="width:0%;background:linear-gradient(90deg,#00c851,#007bff)"></div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="sensor-card text-center">
+      <div class="sensor-icon">🌧️</div>
+      <div class="sensor-label" data-translate="Rainfall">Rainfall</div>
+      <div class="sensor-val text-primary" id="val-rain">—</div>
+      <div class="sensor-unit">mm</div>
+      <div class="sensor-bar"><div class="sensor-bar-fill" id="bar-rain" style="width:0%;background:linear-gradient(90deg,#4fc3f7,#1976d2)"></div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="sensor-card text-center">
+      <div class="sensor-icon">🌿</div>
+      <div class="sensor-label" data-translate="Nitrogen">Nitrogen (N)</div>
+      <div class="sensor-val text-success" id="val-n">—</div>
+      <div class="sensor-unit">mg/kg</div>
+      <div class="sensor-bar"><div class="sensor-bar-fill" id="bar-n" style="width:0%;background:linear-gradient(90deg,#00c851,#009929)"></div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="sensor-card text-center">
+      <div class="sensor-icon">⚗️</div>
+      <div class="sensor-label" data-translate="Phosphorus">Phosphorus (P)</div>
+      <div class="sensor-val text-danger" id="val-p">—</div>
+      <div class="sensor-unit">mg/kg</div>
+      <div class="sensor-bar"><div class="sensor-bar-fill" id="bar-p" style="width:0%;background:linear-gradient(90deg,#f44336,#b71c1c)"></div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="sensor-card text-center">
+      <div class="sensor-icon">🔋</div>
+      <div class="sensor-label" data-translate="Potassium">Potassium (K)</div>
+      <div class="sensor-val text-warning" id="val-k">—</div>
+      <div class="sensor-unit">mg/kg</div>
+      <div class="sensor-bar"><div class="sensor-bar-fill" id="bar-k" style="width:0%;background:linear-gradient(90deg,#ffc107,#f57f17)"></div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="sensor-card text-center">
+      <div class="sensor-icon">⚡</div>
+      <div class="sensor-label">Elect. Conductivity</div>
+      <div class="sensor-val" style="color:#ab47bc" id="val-ec">—</div>
+      <div class="sensor-unit">dS/m</div>
+      <div class="sensor-bar"><div class="sensor-bar-fill" id="bar-ec" style="width:0%;background:linear-gradient(90deg,#ab47bc,#7b1fa2)"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- NPK Visual Bar -->
+<div class="row g-3 mb-4 fade-in-up delay-2">
+  <div class="col-lg-4">
+    <div class="chart-wrap h-100">
+      <h6 class="text-white fw-600 mb-3">🌱 NPK Level Bars</h6>
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-1"><span class="text-white small">Nitrogen (N)</span><span class="text-success small fw-600" id="npk-n-val">0 mg/kg</span></div>
+        <div class="sensor-bar" style="height:14px"><div class="sensor-bar-fill" id="npk-n" style="width:0%;background:linear-gradient(90deg,#00c851,#009929)"></div></div>
+      </div>
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-1"><span class="text-white small">Phosphorus (P)</span><span class="text-danger small fw-600" id="npk-p-val">0 mg/kg</span></div>
+        <div class="sensor-bar" style="height:14px"><div class="sensor-bar-fill" id="npk-p" style="width:0%;background:linear-gradient(90deg,#f44336,#b71c1c)"></div></div>
+      </div>
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-1"><span class="text-white small">Potassium (K)</span><span class="text-warning small fw-600" id="npk-k-val">0 mg/kg</span></div>
+        <div class="sensor-bar" style="height:14px"><div class="sensor-bar-fill" id="npk-k" style="width:0%;background:linear-gradient(90deg,#ffc107,#f57f17)"></div></div>
+      </div>
+      <div class="mt-3 p-3" style="background:rgba(0,200,81,.07);border-radius:10px">
+        <p class="text-white small mb-1">📋 Soil Status</p>
+        <p class="text-white small fw-600 mb-0" id="soil-status">Waiting for sensor data...</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="chart-wrap">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="text-white fw-600 mb-0">📉 Sensor Trends (Last 20 readings)</h6>
+        <select class="form-select form-select-sm w-auto" id="chart-select" onchange="switchChart(this.value)">
+          <option value="npk">NPK</option>
+          <option value="climate">Temp / Humidity</option>
+          <option value="ph_rain">pH / Rainfall</option>
+        </select>
+      </div>
+      <canvas id="trendChart" height="130"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Sensor History Table -->
+<div class="chart-wrap fade-in-up delay-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="text-white fw-600 mb-0">📋 Sensor History</h6>
+    <span class="badge-green">Auto-updated</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-dark table-hover mb-0">
+      <thead><tr>
+        <th>#</th><th>🌿 N</th><th>⚗️ P</th><th>🔋 K</th>
+        <th>🌡️ Temp</th><th>💧 Hum</th><th>🧪 pH</th><th>🌧️ Rain</th><th>⏰ Time</th>
+      </tr></thead>
+      <tbody id="history-tbody">
+        {% for row in history %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><span class="badge-green">{{ row.nitrogen or '—' }}</span></td>
+          <td><span class="badge-orange">{{ row.phosphorus or '—' }}</span></td>
+          <td><span style="background:rgba(255,193,7,.15);color:#ffc107;border:1px solid rgba(255,193,7,.3);border-radius:6px;padding:3px 10px;font-size:12px">{{ row.potassium or '—' }}</span></td>
+          <td>{{ row.temperature or '—' }}°C</td>
+          <td>{{ row.humidity or '—' }}%</td>
+          <td>{{ row.soil_ph or '—' }}</td>
+          <td>{{ row.rainfall or '—' }}</td>
+          <td class="text-white">{{ row.timestamp or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-white py-4">⏳ Waiting for ESP32 sensor data...</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let historyData = {{ history | tojson }};
+let chartInstance = null;
+let currentChart = 'npk';
+
+function setBar(id, val, max){ const el=document.getElementById(id); if(el) el.style.width=Math.min(100,Math.max(0,(val/max)*100))+'%'; }
+
+function updateCards(d){
+  document.getElementById('val-temp').textContent = d.temperature ?? '—';
+  document.getElementById('val-hum').textContent  = d.humidity    ?? '—';
+  document.getElementById('val-ph').textContent   = d.soil_ph     ?? '—';
+  document.getElementById('val-rain').textContent = d.rainfall    ?? '—';
+  document.getElementById('val-n').textContent    = d.nitrogen    ?? '—';
+  document.getElementById('val-p').textContent    = d.phosphorus  ?? '—';
+  document.getElementById('val-k').textContent    = d.potassium   ?? '—';
+  document.getElementById('val-ec').textContent   = d.ec          ?? '—';
+  document.getElementById('last-update').textContent = 'Last update: ' + (d.timestamp || new Date().toLocaleTimeString());
+
+  setBar('bar-temp', d.temperature||0, 50);
+  setBar('bar-hum',  d.humidity||0,   100);
+  setBar('bar-ph',   d.soil_ph||0,    14);
+  setBar('bar-rain', d.rainfall||0,   300);
+  setBar('bar-n',    d.nitrogen||0,   150);
+  setBar('bar-p',    d.phosphorus||0, 100);
+  setBar('bar-k',    d.potassium||0,  200);
+  setBar('bar-ec',   d.ec||0,         4);
+
+  // NPK bars
+  document.getElementById('npk-n').style.width = Math.min(100,(d.nitrogen||0)/150*100)+'%';
+  document.getElementById('npk-p').style.width = Math.min(100,(d.phosphorus||0)/100*100)+'%';
+  document.getElementById('npk-k').style.width = Math.min(100,(d.potassium||0)/200*100)+'%';
+  document.getElementById('npk-n-val').textContent = (d.nitrogen||0)+' mg/kg';
+  document.getElementById('npk-p-val').textContent = (d.phosphorus||0)+' mg/kg';
+  document.getElementById('npk-k-val').textContent = (d.potassium||0)+' mg/kg';
+
+  // soil status
+  let status = [];
+  if(d.nitrogen && d.nitrogen < 40)   status.push('⚠️ Low Nitrogen');
+  else if(d.nitrogen > 0)             status.push('✅ N OK');
+  if(d.phosphorus && d.phosphorus < 20) status.push('⚠️ Low Phosphorus');
+  else if(d.phosphorus > 0)           status.push('✅ P OK');
+  if(d.potassium && d.potassium < 30) status.push('⚠️ Low Potassium');
+  else if(d.potassium > 0)            status.push('✅ K OK');
+  if(d.soil_ph && d.soil_ph < 6)      status.push('🟡 Acidic Soil');
+  else if(d.soil_ph > 7.5)            status.push('🟠 Alkaline Soil');
+  else if(d.soil_ph > 0)              status.push('🟢 pH Optimal');
+  document.getElementById('soil-status').textContent = status.join(' | ') || 'Waiting for data...';
+}
+
+function buildChart(data){
+  const labels = data.map((r,i)=> r.timestamp ? r.timestamp.split(' ')[1]||('#'+(i+1)) : '#'+(i+1));
+  const configs = {
+    npk: {
+      datasets:[
+        {label:'Nitrogen',data:data.map(r=>r.nitrogen||0),borderColor:'#00c851',backgroundColor:'rgba(0,200,81,.1)',tension:.4,fill:true},
+        {label:'Phosphorus',data:data.map(r=>r.phosphorus||0),borderColor:'#f44336',backgroundColor:'rgba(244,67,54,.1)',tension:.4,fill:true},
+        {label:'Potassium',data:data.map(r=>r.potassium||0),borderColor:'#ffc107',backgroundColor:'rgba(255,193,7,.1)',tension:.4,fill:true}
+      ]
+    },
+    climate: {
+      datasets:[
+        {label:'Temperature (°C)',data:data.map(r=>r.temperature||0),borderColor:'#ff9800',backgroundColor:'rgba(255,152,0,.1)',tension:.4,fill:true},
+        {label:'Humidity (%)',data:data.map(r=>r.humidity||0),borderColor:'#00b4d8',backgroundColor:'rgba(0,180,216,.1)',tension:.4,fill:true}
+      ]
+    },
+    ph_rain: {
+      datasets:[
+        {label:'Soil pH',data:data.map(r=>r.soil_ph||0),borderColor:'#ab47bc',backgroundColor:'rgba(171,71,188,.1)',tension:.4,fill:true,yAxisID:'y'},
+        {label:'Rainfall (mm)',data:data.map(r=>r.rainfall||0),borderColor:'#4fc3f7',backgroundColor:'rgba(79,195,247,.1)',tension:.4,fill:true,yAxisID:'y1'}
+      ]
+    }
+  };
+  if(chartInstance) chartInstance.destroy();
+  const ctx = document.getElementById('trendChart').getContext('2d');
+  chartInstance = new Chart(ctx,{
+    type:'line',
+    data:{labels, datasets: configs[currentChart].datasets},
+    options:{
+      responsive:true, maintainAspectRatio:true,
+      plugins:{legend:{labels:{color:'#90a4ae',font:{size:11}}}},
+      scales:{
+        x:{ticks:{color:'#90a4ae',maxTicksLimit:8},grid:{color:'#1e3a50'}},
+        y:{ticks:{color:'#90a4ae'},grid:{color:'#1e3a50'}},
+        ...(currentChart==='ph_rain'?{y1:{position:'right',ticks:{color:'#90a4ae'},grid:{display:false}}}:{})
+      }
+    }
+  });
+}
+
+function switchChart(val){ currentChart=val; buildChart(historyData); }
+
+function fetchNow(){
+  fetch('/api/latest-sensor').then(r=>r.json()).then(d=>{ updateCards(d); });
+  fetch('/api/sensor-history').then(r=>r.json()).then(data=>{
+    historyData=data;
+    buildChart(data);
+    // update table
+    const tb = document.getElementById('history-tbody');
+    if(!data.length){ tb.innerHTML='<tr><td colspan="9" class="text-center text-white py-4">⏳ Waiting for ESP32 sensor data...</td></tr>'; return; }
+    tb.innerHTML = data.map((r,i)=>`<tr>
+      <td>${i+1}</td>
+      <td><span class="badge-green">${r.nitrogen||'—'}</span></td>
+      <td><span class="badge-orange">${r.phosphorus||'—'}</span></td>
+      <td><span style="background:rgba(255,193,7,.15);color:#ffc107;border:1px solid rgba(255,193,7,.3);border-radius:6px;padding:3px 10px;font-size:12px">${r.potassium||'—'}</span></td>
+      <td>${r.temperature||'—'}°C</td><td>${r.humidity||'—'}%</td>
+      <td>${r.soil_ph||'—'}</td><td>${r.rainfall||'—'}</td>
+      <td class="text-white">${r.timestamp||'—'}</td>
+    </tr>`).join('');
+  });
+}
+
+// Initial render
+buildChart(historyData);
+fetchNow();
+setInterval(fetchNow, 5000);
+</script>
+{% endblock %}

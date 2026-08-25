@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Market Rates - AgriTech{% endblock %}
+{% block page_title %}📈 Live Market Rates{% endblock %}
+{% block extra_style %}
+.rate-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;transition:.3s}
+.rate-card:hover{border-color:var(--primary);transform:translateY(-2px)}
+.price-up{color:#00c851}.price-down{color:#f44336}
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 fade-in-up">
+  <div>
+    <h4 class="text-white fw-700 mb-1">Maharashtra Mandi Rates</h4>
+    <p class="text-white small mb-0">Live crop prices across major markets — updated daily</p>
+  </div>
+  <button class="btn btn-primary" onclick="refreshRates()"><i class="fas fa-sync me-2"></i>Refresh Rates</button>
+</div>
+<div class="row g-3 mb-4 fade-in-up delay-1">
+  <div class="col-md-4"><div class="stat-card"><div class="card-icon" style="background:rgba(0,200,81,.15)">📊</div><div class="card-val text-success">{{ rates|length }}</div><div class="card-lbl">Total Crops</div></div></div>
+  <div class="col-md-4"><div class="stat-card"><div class="card-icon" style="background:rgba(0,123,255,.15)">🏪</div><div class="card-val text-info">15</div><div class="card-lbl">Markets Covered</div></div></div>
+  <div class="col-md-4"><div class="stat-card"><div class="card-icon" style="background:rgba(255,107,53,.15)">📅</div><div class="card-val text-warning">Today</div><div class="card-lbl">Last Updated</div></div></div>
+</div>
+<div class="chart-card fade-in-up delay-2">
+  <div class="mb-3"><input class="form-control" id="search-crop" placeholder="🔍 Search crop..." oninput="filterCrops()" style="max-width:300px"></div>
+  <div class="table-responsive">
+    <table class="table table-dark table-hover mb-0" id="rates-table">
+      <thead><tr><th>🌾 Crop</th><th>📍 Market</th><th>⬇️ Min Price</th><th>⬆️ Max Price</th><th>🎯 Modal Price</th><th>📅 Date</th><th>📊 Trend</th></tr></thead>
+      <tbody id="rates-body">
+        {% for r in rates %}
+        <tr>
+          <td class="text-white fw-600">{{ r.crop }}</td>
+          <td class="text-white">{{ r.market }}, {{ r.state }}</td>
+          <td>₹{{ "%.0f"|format(r.min_price) }}/q</td>
+          <td>₹{{ "%.0f"|format(r.max_price) }}/q</td>
+          <td><strong class="text-success">₹{{ "%.0f"|format(r.modal_price) }}/q</strong></td>
+          <td class="text-white">{{ r.date }}</td>
+          <td><span class="{{ 'price-up' if loop.index % 2 == 0 else 'price-down' }}"><i class="fas fa-{{ 'arrow-up' if loop.index % 2 == 0 else 'arrow-down' }}"></i> {{ (loop.index * 1.2)|round(1) }}%</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-white py-4">No data available</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="chart-card mt-4 fade-in-up delay-3">
+  <h6 class="text-white fw-600 mb-3">📊 Price Comparison Chart</h6>
+  <canvas id="marketChart" height="80"></canvas>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function filterCrops(){
+  const q=document.getElementById('search-crop').value.toLowerCase();
+  document.querySelectorAll('#rates-body tr').forEach(row=>{
+    row.style.display = row.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+function refreshRates(){
+  fetch('/api/refresh-market-rates',{method:'POST'}).then(()=>location.reload());
+}
+const rates = {{ rates | tojson }};
+if(rates.length){
+  const top8 = rates.slice(0,8);
+  new Chart(document.getElementById('marketChart'),{
+    type:'bar',
+    data:{
+      labels:top8.map(r=>r.crop),
+      datasets:[
+        {label:'Min Price',data:top8.map(r=>r.min_price),backgroundColor:'rgba(0,123,255,.5)',borderColor:'#007bff',borderWidth:1},
+        {label:'Modal Price',data:top8.map(r=>r.modal_price),backgroundColor:'rgba(0,200,81,.6)',borderColor:'#00c851',borderWidth:1},
+        {label:'Max Price',data:top8.map(r=>r.max_price),backgroundColor:'rgba(255,107,53,.5)',borderColor:'#ff6b35',borderWidth:1}
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{labels:{color:'#90a4ae'}}},scales:{x:{ticks:{color:'#90a4ae'},grid:{color:'#1e3a50'}},y:{ticks:{color:'#90a4ae',callback:v=>'₹'+v},grid:{color:'#1e3a50'}}}}
+  });
+}
+</script>
+{% endblock %}

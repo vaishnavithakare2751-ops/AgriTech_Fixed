@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Government Schemes - AgriTech{% endblock %}
+{% block page_title %}🏛️ Government Schemes for Farmers{% endblock %}
+{% block content %}
+<div class="row g-4">
+  {% set schemes = [
+    ('🌾','PM-KISAN','Pradhan Mantri Kisan Samman Nidhi','₹6,000/year in 3 installments directly to bank account','All small & marginal farmers with cultivable land','Apply at CSC center or pmkisan.gov.in','Active','badge-green','https://pmkisan.gov.in'),
+    ('🌱','Soil Health Card','Soil Health Card Scheme','Free soil testing & NPK fertilizer recommendation card','All farmers — soil tested every 2 years','Contact local Krishi Vigyan Kendra (KVK)','Active','badge-green','https://soilhealth.dac.gov.in'),
+    ('🌧️','PM Fasal Bima','Pradhan Mantri Fasal Bima Yojana','Crop insurance against natural calamities at low premium (2%)','Farmers with KCC or land records','Apply via bank or insurance portal by sowing deadline','Active','badge-green','https://pmfby.gov.in'),
+    ('💧','PMKSY','Pradhan Mantri Krishi Sinchayee Yojana','Subsidy on micro-irrigation (drip/sprinkler) up to 90%','All farmers — priority to small/marginal','Apply at District Agriculture Office','Active','badge-green','https://pmksy.gov.in'),
+    ('🏦','KCC','Kisan Credit Card','Short-term crop loans at 4% interest (3% rebate on timely repayment)','All farmers with land documents','Apply at nearest bank or CSC center','Active','badge-green','https://www.nabard.org/content1.aspx?id=572'),
+    ('🤝','eNAM','National Agriculture Market (eNAM)','Online trading platform for better crop price discovery across markets','Farmers with valid KYC documents & land records','Register at enam.gov.in or local APMC','Active','badge-green','https://enam.gov.in'),
+    ('🌿','NBS','Nutrient Based Subsidy','Subsidy on P & K fertilizers to keep prices affordable','All farmers — applied automatically on purchase','No separate application required','Active','badge-green','https://fert.nic.in'),
+    ('📚','RKVY','Rashtriya Krishi Vikas Yojana','Grants for farm infrastructure, new technology & agri-entrepreneurship','Farmer Producer Organizations & individuals','Apply via State Agriculture Department','Active','badge-green','https://rkvy.nic.in'),
+  ] %}
+  {% for icon,name,full,benefit,eligible,apply,status,cls,url in schemes %}
+  <div class="col-md-6 fade-in-up">
+    <a href="{{ url }}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;height:100%;transition:.3s;cursor:pointer"
+           onmouseover="this.style.borderColor='#00c851'; this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 24px rgba(0,200,81,0.2)'"
+           onmouseout="this.style.borderColor='var(--border)'; this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+        <div class="d-flex align-items-start gap-3 mb-3">
+          <div style="font-size:40px">{{ icon }}</div>
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <h6 class="text-white fw-700 mb-0">{{ name }}</h6>
+              <span class="{{ cls }}">{{ status }}</span>
+              <span style="font-size:11px;color:#00c851;margin-left:4px">🔗 Visit Site</span>
+            </div>
+            <p class="text-white small mb-0">{{ full }}</p>
+          </div>
+        </div>
+        <div class="mb-2">
+          <p class="text-success small fw-600 mb-1">💰 Benefit:</p>
+          <p class="text-white small mb-0">{{ benefit }}</p>
+        </div>
+        <div class="mb-2">
+          <p class="text-info small fw-600 mb-1">✅ Eligibility:</p>
+          <p class="text-white small mb-0">{{ eligible }}</p>
+        </div>
+        <div>
+          <p class="text-warning small fw-600 mb-1">📝 How to Apply:</p>
+          <p class="text-white small mb-0">{{ apply }}</p>
+        </div>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Helplines Section -->
+<div class="chart-card mt-5 fade-in-up" style="background:linear-gradient(135deg,rgba(0,200,81,.07),rgba(0,123,255,.07));border-color:rgba(0,200,81,.3)">
+  <h5 class="text-white fw-700 mb-3 text-center">📞 Helplines for Farmers</h5>
+  <div class="row g-3 text-center">
+    {% for name,num,desc,tel in [
+      ('Kisan Call Center','1800-180-1551','Free call, 24x7, all languages','18001801551'),
+      ('PM-KISAN Helpline','155261','For PM-KISAN payment issues','155261'),
+      ('Crop Insurance','14447','Fasal Bima related queries','14447'),
+      ('Soil Testing Lab','1800-180-1551','Free soil testing service','18001801551')
+    ] %}
+    <div class="col-md-3">
+      <a href="tel:{{ tel }}" style="text-decoration:none">
+        <div style="background:var(--card);border-radius:12px;padding:16px;cursor:pointer;transition:.3s;border:1px solid transparent"
+             onmouseover="this.style.borderColor='#00c851'; this.style.transform='scale(1.04)'"
+             onmouseout="this.style.borderColor='transparent'; this.style.transform='scale(1)'">
+          <div class="text-success fw-700 fs-5">📲 {{ num }}</div>
+          <div class="text-white small fw-600 mt-1">{{ name }}</div>
+          <div class="text-white" style="font-size:11px">{{ desc }}</div>
+          <div style="font-size:10px;color:#00c851;margin-top:4px">Tap to Call</div>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

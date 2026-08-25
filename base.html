@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" id="html-root">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}AgriTech - Smart Farming Platform{% endblock %}</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary:#00c851;--primary-dark:#009929;--secondary:#1a3a2a;
+  --accent:#ff6b35;--bg:#0a1628;--card:#0f2137;--card2:#152b40;
+  --text:#e8f5e9;--muted:#90a4ae;--border:#1e3a50;
+  --gradient:linear-gradient(135deg,#00c851,#007bff);
+  --sidebar-w:260px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0a1628}::-webkit-scrollbar-thumb{background:#00c851;border-radius:3px}
+
+/* ── SIDEBAR ── */
+.sidebar{position:fixed;top:0;left:0;height:100vh;width:var(--sidebar-w);background:linear-gradient(180deg,#0d1f35 0%,#0a1628 100%);border-right:1px solid var(--border);z-index:1000;transition:.3s;overflow-y:auto}
+.sidebar-logo{padding:20px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sidebar-logo .logo-icon{width:42px;height:42px;background:var(--gradient);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.sidebar-logo h5{color:#fff;font-weight:700;font-size:16px;margin:0}
+.sidebar-logo small{color:var(--primary);font-size:11px}
+.nav-section{padding:12px 16px 4px;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:600}
+.sidebar .nav-link{display:flex;align-items:center;gap:12px;padding:10px 16px;color:#b0c4d8;border-radius:10px;margin:2px 8px;font-size:14px;font-weight:500;transition:.2s;text-decoration:none}
+.sidebar .nav-link:hover,.sidebar .nav-link.active{background:linear-gradient(90deg,rgba(0,200,81,.18),rgba(0,200,81,.05));color:var(--primary);border-left:3px solid var(--primary);margin-left:5px}
+.sidebar .nav-link i{width:20px;text-align:center;font-size:15px}
+.sidebar-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;padding:1px 7px;border-radius:10px}
+
+/* ── TOPBAR ── */
+.topbar{position:fixed;top:0;left:var(--sidebar-w);right:0;height:64px;background:rgba(10,22,40,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);z-index:900;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.topbar-title{font-size:18px;font-weight:600;color:#fff}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.sensor-live{display:flex;align-items:center;gap:6px;background:rgba(0,200,81,.1);border:1px solid rgba(0,200,81,.3);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--primary)}
+.sensor-live .dot{width:8px;height:8px;background:#00c851;border-radius:50%;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+
+/* ── MAIN CONTENT ── */
+.main-content{margin-left:var(--sidebar-w);margin-top:64px;padding:28px;min-height:calc(100vh - 64px)}
+
+/* ── CARDS ── */
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;transition:.3s;position:relative;overflow:hidden}
+.stat-card:hover{transform:translateY(-4px);border-color:var(--primary);box-shadow:0 8px 32px rgba(0,200,81,.15)}
+.stat-card .card-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:12px}
+.stat-card .card-val{font-size:28px;font-weight:700;color:#fff}
+.stat-card .card-lbl{font-size:13px;color:var(--muted);margin-top:2px}
+.stat-card .card-unit{font-size:14px;color:var(--muted);font-weight:400}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--gradient);transform:scaleX(0);transition:.3s;transform-origin:left}
+.stat-card:hover::after{transform:scaleX(1)}
+
+/* ── CHART CARD ── */
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+.chart-card h6{font-size:14px;font-weight:600;color:var(--text);margin-bottom:16px}
+
+/* ── BUTTONS ── */
+.btn-primary{background:var(--gradient);border:none;border-radius:10px;font-weight:600;padding:10px 24px}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+.btn-outline-primary{border-color:var(--primary);color:var(--primary);border-radius:10px}
+.btn-outline-primary:hover{background:var(--primary);color:#000}
+
+/* ── FORM CONTROLS ── */
+.form-control,.form-select{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 14px}
+.form-control:focus,.form-select:focus{background:var(--card2);border-color:var(--primary);color:var(--text);box-shadow:0 0 0 3px rgba(0,200,81,.2)}
+.form-label{color:var(--muted);font-size:13px;font-weight:500;margin-bottom:6px}
+
+/* ── TABLE ── */
+.table-dark{background:var(--card);border-color:var(--border)}
+.table-dark th{background:#0d1f35;color:var(--primary);font-size:12px;text-transform:uppercase;letter-spacing:.8px;border-color:var(--border)}
+.table-dark td{color:var(--text);border-color:var(--border);font-size:14px;vertical-align:middle}
+.table-dark tbody tr:hover{background:rgba(0,200,81,.05)}
+
+/* ── BADGE ── */
+.badge-green{background:rgba(0,200,81,.15);color:#00c851;border:1px solid rgba(0,200,81,.3);border-radius:6px;padding:3px 10px;font-size:12px;font-weight:600}
+.badge-orange{background:rgba(255,107,53,.15);color:#ff6b35;border:1px solid rgba(255,107,53,.3);border-radius:6px;padding:3px 10px;font-size:12px}
+.badge-red{background:rgba(231,76,60,.15);color:#e74c3c;border:1px solid rgba(231,76,60,.3);border-radius:6px;padding:3px 10px;font-size:12px}
+
+/* ── LANG TOGGLE ── */
+#lang-toggle{cursor:pointer;background:rgba(0,200,81,.1);border:1px solid rgba(0,200,81,.3);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--primary);font-weight:600;transition:.2s}
+#lang-toggle:hover{background:rgba(0,200,81,.2)}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.fade-in-up{animation:fadeInUp .5s ease both}
+.delay-1{animation-delay:.1s}.delay-2{animation-delay:.2s}.delay-3{animation-delay:.3s}.delay-4{animation-delay:.4s}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);z-index:1100}
+  .sidebar.open{transform:translateX(0)}
+  .main-content{margin-left:0}
+  .topbar{left:0}
+}
+{% block extra_style %}{% endblock %}
+</style>
+{% block head_extra %}{% endblock %}
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🌿</div>
+    <div>
+      <h5>AgriTech</h5>
+      <small>Smart Farming Platform</small>
+    </div>
+  </div>
+
+  <div class="nav-section">Main</div>
+  <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint=='index' %}active{% endif %}">
+    <i class="fas fa-home"></i> Home
+  </a>
+  <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint=='dashboard' %}active{% endif %}">
+    <i class="fas fa-tachometer-alt"></i> Live Dashboard
+    <span class="sidebar-badge">LIVE</span>
+  </a>
+
+  <div class="nav-section">AI & Analysis</div>
+  <a href="{{ url_for('crop_recommendation') }}" class="nav-link {% if request.endpoint=='crop_recommendation' %}active{% endif %}">
+    <i class="fas fa-seedling"></i> Crop Recommendation
+  </a>
+  <a href="{{ url_for('disease_detection') }}" class="nav-link {% if request.endpoint=='disease_detection' %}active{% endif %}">
+    <i class="fas fa-leaf"></i> Disease Detection
+  </a>
+  <a href="{{ url_for('soil_analysis') }}" class="nav-link {% if request.endpoint=='soil_analysis' %}active{% endif %}">
+    <i class="fas fa-flask"></i> Soil Analysis
+  </a>
+
+  <div class="nav-section">Farming Tools</div>
+  <a href="{{ url_for('market_rates') }}" class="nav-link {% if request.endpoint=='market_rates' %}active{% endif %}">
+    <i class="fas fa-chart-line"></i> Market Rates
+  </a>
+  <a href="{{ url_for('weather') }}" class="nav-link {% if request.endpoint=='weather' %}active{% endif %}">
+    <i class="fas fa-cloud-sun"></i> Weather Advisory
+  </a>
+  <a href="{{ url_for('crop_calendar') }}" class="nav-link {% if request.endpoint=='crop_calendar' %}active{% endif %}">
+    <i class="fas fa-calendar-alt"></i> Crop Calendar
+  </a>
+  <a href="{{ url_for('irrigation') }}" class="nav-link {% if request.endpoint=='irrigation' %}active{% endif %}">
+    <i class="fas fa-tint"></i> Irrigation Mgmt
+  </a>
+  <a href="{{ url_for('pest_control') }}" class="nav-link {% if request.endpoint=='pest_control' %}active{% endif %}">
+    <i class="fas fa-bug"></i> Pest Control
+  </a>
+  <a href="{{ url_for('farm_management') }}" class="nav-link {% if request.endpoint=='farm_management' %}active{% endif %}">
+    <i class="fas fa-tractor"></i> Farm Management
+  </a>
+
+  <div class="nav-section">Resources</div>
+  <a href="{{ url_for('schemes') }}" class="nav-link {% if request.endpoint=='schemes' %}active{% endif %}">
+    <i class="fas fa-hand-holding-usd"></i> Govt Schemes
+  </a>
+  <a href="{{ url_for('about') }}" class="nav-link {% if request.endpoint=='about' %}active{% endif %}">
+    <i class="fas fa-info-circle"></i> About
+  </a>
+  <a href="{{ url_for('contact') }}" class="nav-link {% if request.endpoint=='contact' %}active{% endif %}">
+    <i class="fas fa-envelope"></i> Contact
+  </a>
+
+  <div class="nav-section">Admin</div>
+  <a href="{{ url_for('admin') }}" class="nav-link {% if 'admin' in request.endpoint %}active{% endif %}">
+    <i class="fas fa-user-shield"></i> Admin Panel
+  </a>
+</nav>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="d-flex align-items-center gap-3">
+    <button class="btn btn-sm d-md-none" onclick="toggleSidebar()" style="background:transparent;border:1px solid var(--border);color:var(--text)">
+      <i class="fas fa-bars"></i>
+    </button>
+    <span class="topbar-title">{% block page_title %}AgriTech{% endblock %}</span>
+  </div>
+  <div class="topbar-right">
+    <div class="sensor-live">
+      <div class="dot"></div>
+      <span>ESP32 Connected</span>
+    </div>
+    <button id="lang-toggle" onclick="toggleLanguage()">🌐 मराठी</button>
+    <div style="width:36px;height:36px;background:var(--gradient);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px">👨‍🌾</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="main-content" id="main-content">
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="alert alert-warning alert-dismissible fade show mb-3" role="alert">
+          {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ── Language Toggle ──────────────────────────────────────────────────────────
+const TRANSLATIONS = {
+  en: {
+    "Live Dashboard":"Live Dashboard","Crop Recommendation":"Crop Recommendation",
+    "Disease Detection":"Disease Detection","Market Rates":"Market Rates",
+    "Soil Analysis":"Soil Analysis","Weather Advisory":"Weather Advisory",
+    "Temperature":"Temperature","Humidity":"Humidity","Nitrogen":"Nitrogen",
+    "Phosphorus":"Phosphorus","Potassium":"Potassium","Soil pH":"Soil pH",
+    "Rainfall":"Rainfall","Submit":"Submit","Predict":"Predict Crop",
+    "Upload Image":"Upload Image","Detect Disease":"Detect Disease",
+  },
+  mr: {
+    "Live Dashboard":"थेट डॅशबोर्ड","Crop Recommendation":"पीक शिफारस",
+    "Disease Detection":"रोग ओळख","Market Rates":"बाजार भाव",
+    "Soil Analysis":"माती विश्लेषण","Weather Advisory":"हवामान सल्ला",
+    "Temperature":"तापमान","Humidity":"आर्द्रता","Nitrogen":"नायट्रोजन",
+    "Phosphorus":"फॉस्फरस","Potassium":"पोटॅशियम","Soil pH":"माती pH",
+    "Rainfall":"पाऊस","Submit":"सादर करा","Predict":"पीक अंदाज",
+    "Upload Image":"फोटो अपलोड करा","Detect Disease":"रोग ओळखा",
+  }
+};
+let currentLang = 'en';
+function toggleLanguage(){
+  currentLang = currentLang === 'en' ? 'mr' : 'en';
+  document.getElementById('lang-toggle').textContent = currentLang === 'en' ? '🌐 मराठी' : '🌐 English';
+  document.querySelectorAll('[data-translate]').forEach(el=>{
+    const key = el.getAttribute('data-translate');
+    if(TRANSLATIONS[currentLang][key]) el.textContent = TRANSLATIONS[currentLang][key];
+  });
+  localStorage.setItem('agritech_lang', currentLang);
+}
+// Restore on load
+const savedLang = localStorage.getItem('agritech_lang');
+if(savedLang && savedLang !== 'en'){ currentLang = 'en'; toggleLanguage(); }
+
+// ── Sidebar Toggle (mobile) ──────────────────────────────────────────────────
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ── Chart.js Defaults ────────────────────────────────────────────────────────
+Chart.defaults.color = '#90a4ae';
+Chart.defaults.borderColor = '#1e3a50';
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

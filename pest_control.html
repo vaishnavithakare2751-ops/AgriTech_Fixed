@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Pest Control - AgriTech{% endblock %}
+{% block page_title %}🐛 Pest Control Guide{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8 fade-in-up">
+    <div class="chart-card mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="text-white fw-700 mb-0">🦗 Common Agricultural Pests</h5>
+        <input class="form-control form-control-sm w-auto" placeholder="Search pest..." id="pest-search" oninput="filterPests()">
+      </div>
+      <div class="row g-3" id="pest-grid">
+        {% set pests = [
+          ('🐛','Stem Borer','Rice, Wheat, Maize','High','Chlorpyrifos 2.5ml/L, light traps','Yellowing & dead hearts in plants'),
+          ('🦗','Aphids','Cotton, Vegetables','Medium','Imidacloprid 0.5ml/L, neem oil','Sticky honeydew on leaves'),
+          ('🐞','Whitefly','Cotton, Tomato','High','Thiamethoxam spray, yellow sticky traps','Viral disease vector'),
+          ('🐜','Termites','All Crops','High','Chlorpyrifos soil drench','Underground stem damage'),
+          ('🦟','Leafhopper','Rice, Potato','Medium','Quinalphos spray','Hopperburn symptom'),
+          ('🐌','Cutworm','Vegetables','Low','BT spray, collar method','Seedling cut at base'),
+          ('🦋','Bollworm','Cotton','Very High','Spinosad, pheromone traps','Boll damage reduces yield'),
+          ('🐝','Thrips','Onion, Cotton','Medium','Fipronil spray','Silver streaks on leaves'),
+          ('🦠','Nematode','Root crops','Medium','Carbofuran, crop rotation','Root galls, stunting'),
+          ('🐍','Red Spider Mite','Cotton, Soybean','High','Dicofol, wettable sulfur','Web under leaf surface'),
+          ('🐞','Mealybug','Cotton, Grapes','High','Profenophos, remove ants','White cottony masses'),
+          ('🦗','Fruit Fly','Mango, Guava','Medium','Malathion bait spray','Larval infestation in fruit'),
+        ] %}
+        {% for icon,name,crops,risk,control,symptom in pests %}
+        <div class="col-md-6 pest-card-wrap">
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px">
+            <div class="d-flex align-items-start gap-3">
+              <div style="font-size:36px">{{ icon }}</div>
+              <div class="flex-grow-1">
+                <div class="d-flex justify-content-between">
+                  <h6 class="text-white fw-600 mb-0">{{ name }}</h6>
+                  <span class="{{ 'badge-red' if risk in ['High','Very High'] else 'badge-orange' if risk=='Medium' else 'badge-green' }}">{{ risk }}</span>
+                </div>
+                <p class="text-info small mb-1 mt-1">🌾 {{ crops }}</p>
+                <p class="text-white small mb-1"><b class="text-warning">Symptom:</b> {{ symptom }}</p>
+                <p class="text-white small mb-0"><b class="text-success">Control:</b> {{ control }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="chart-card mb-4 fade-in-up delay-1">
+      <h6 class="text-success fw-600 mb-3">🌿 IPM Principles</h6>
+      {% for step,desc in [('1. Monitor','Scout fields weekly for early detection'),('2. Identify','Correctly identify pest before spraying'),('3. Threshold','Act only when pest crosses economic threshold'),('4. Biological','Use natural enemies — Trichogramma, ladybird'),('5. Cultural','Crop rotation, resistant varieties, timely sowing'),('6. Chemical','Last resort — targeted, registered pesticides only')] %}
+      <div class="d-flex gap-2 mb-3">
+        <div style="background:rgba(0,200,81,.2);border-radius:6px;padding:2px 8px;color:#00c851;font-size:11px;font-weight:700;white-space:nowrap">{{ step }}</div>
+        <p class="text-white small mb-0">{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="chart-card fade-in-up delay-2">
+      <h6 class="text-white fw-600 mb-3">⚠️ Pest Risk by Season</h6>
+      <canvas id="pestRisk" height="200"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function filterPests(){
+  const q=document.getElementById('pest-search').value.toLowerCase();
+  document.querySelectorAll('.pest-card-wrap').forEach(c=>{
+    c.style.display=c.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+new Chart(document.getElementById('pestRisk'),{type:'radar',data:{
+  labels:['Stem Borer','Aphids','Whitefly','Bollworm','Thrips','Mite'],
+  datasets:[
+    {label:'Kharif',data:[85,60,70,90,65,75],borderColor:'#00c851',backgroundColor:'rgba(0,200,81,.15)'},
+    {label:'Rabi',data:[40,80,50,20,70,60],borderColor:'#ff9800',backgroundColor:'rgba(255,152,0,.1)'}
+  ]
+},options:{responsive:true,plugins:{legend:{labels:{color:'#90a4ae'}}},scales:{r:{ticks:{color:'#90a4ae'},grid:{color:'#1e3a50'},pointLabels:{color:'#90a4ae'}}}}});
+</script>
+{% endblock %}

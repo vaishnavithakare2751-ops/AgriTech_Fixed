@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Login - AgriTech</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+<style>
+:root{--primary:#00c851;--bg:#0a1628;--card:#0f2137;--border:#1e3a50;--text:#e8f5e9}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:40px;width:100%;max-width:400px}
+.form-control{background:#152b40;border:1px solid var(--border);color:var(--text);border-radius:10px}
+.form-control:focus{background:#152b40;border-color:var(--primary);color:var(--text);box-shadow:0 0 0 3px rgba(0,200,81,.2)}
+.btn-primary{background:linear-gradient(135deg,#00c851,#007bff);border:none;border-radius:10px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="login-card text-center">
+  <div style="font-size:64px;margin-bottom:16px">🌿</div>
+  <h4 class="text-white fw-700 mb-1">AgriTech Admin</h4>
+  <p class="text-white small mb-4">Enter admin credentials to continue</p>
+  {% with messages = get_flashed_messages() %}{% if messages %}{% for msg in messages %}<div class="alert alert-danger py-2 small">{{ msg }}</div>{% endfor %}{% endif %}{% endwith %}
+  <form method="POST">
+    <div class="mb-3 text-start"><label class="form-label text-white small">Username</label><input name="username" class="form-control" placeholder="admin" required></div>
+    <div class="mb-4 text-start"><label class="form-label text-white small">Password</label><input name="password" type="password" class="form-control" placeholder="••••••••" required></div>
+    <button type="submit" class="btn btn-primary w-100 py-2">Login to Admin Panel</button>
+  </form>
+  <div class="mt-3"><a href="/" style="color:#00c851;font-size:13px">← Back to Home</a></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

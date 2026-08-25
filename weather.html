@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Weather Advisory - AgriTech{% endblock %}
+{% block page_title %}⛅ Weather Advisory{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4 fade-in-up">
+    <div class="stat-card text-center mb-4">
+      <div style="font-size:80px" id="w-icon">⛅</div>
+      <h2 class="text-white fw-800" id="w-temp">28°C</h2>
+      <h5 class="text-white" id="w-desc">Partly Cloudy</h5>
+      <div class="mt-3 text-white small" id="w-loc">📍 Pune, Maharashtra</div>
+      <div class="mt-2"><span class="badge-green" id="w-date"></span></div>
+    </div>
+    <div class="chart-card mb-4">
+      <h6 class="text-white fw-600 mb-3">🌡️ Current Conditions</h6>
+      {% for lbl, id, unit in [('Humidity','w-hum','%'),('Wind Speed','w-wind','km/h'),('UV Index','w-uv',''),('Visibility','w-vis','km'),('Pressure','w-pres','hPa')] %}
+      <div class="d-flex justify-content-between mb-2">
+        <span class="text-white small">{{ lbl }}</span>
+        <span class="text-white small fw-600" id="{{ id }}">—<span class="text-white"> {{ unit }}</span></span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="chart-card" style="background:rgba(255,107,53,.07);border-color:rgba(255,107,53,.3)">
+      <h6 class="fw-600 mb-2" style="color:#ff6b35">⚠️ Farming Advisory</h6>
+      <div id="farm-advisory" class="text-white small"></div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="chart-card mb-4 fade-in-up delay-1">
+      <h6 class="text-white fw-600 mb-3">📅 7-Day Forecast</h6>
+      <div class="row g-2" id="forecast-row"></div>
+    </div>
+    <div class="chart-card fade-in-up delay-2">
+      <h6 class="text-white fw-600 mb-3">📊 Temperature & Rainfall Trend</h6>
+      <canvas id="weatherChart" height="110"></canvas>
+    </div>
+    <div class="chart-card mt-4 fade-in-up delay-3">
+      <h6 class="text-white fw-600 mb-3">🌱 Crop-Specific Weather Guide</h6>
+      <div class="table-responsive">
+        <table class="table table-dark mb-0">
+          <thead><tr><th>Crop</th><th>Best Temp</th><th>Rain Needed</th><th>Advice</th></tr></thead>
+          <tbody>
+            {% for crop,temp,rain,adv in [
+              ('Rice','20–35°C','150–300mm','Good conditions now'),
+              ('Wheat','12–25°C','50–150mm','Wait for cooler weather'),
+              ('Cotton','25–35°C','60–150mm','Ideal planting time'),
+              ('Sugarcane','24–30°C','150–250mm','Irrigation needed'),
+              ('Soybean','20–30°C','60–180mm','Monitor soil moisture'),
+              ('Onion','15–25°C','70–100mm','Dry spell beneficial'),
+            ] %}
+            <tr>
+              <td class="text-white">{{ crop }}</td>
+              <td class="text-info">{{ temp }}</td>
+              <td class="text-primary">{{ rain }}</td>
+              <td><span class="badge-green">{{ adv }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const FORECAST = [
+  {day:'Today',icon:'⛅',hi:28,lo:20,rain:20,desc:'Partly Cloudy'},
+  {day:'Tue',  icon:'🌧️',hi:25,lo:19,rain:80,desc:'Rainy'},
+  {day:'Wed',  icon:'🌦️',hi:26,lo:20,rain:60,desc:'Showers'},
+  {day:'Thu',  icon:'⛅',hi:29,lo:21,rain:15,desc:'Mostly Cloudy'},
+  {day:'Fri',  icon:'☀️',hi:32,lo:22,rain:5, desc:'Sunny'},
+  {day:'Sat',  icon:'☀️',hi:33,lo:23,rain:5, desc:'Clear'},
+  {day:'Sun',  icon:'🌤️',hi:30,lo:21,rain:20,desc:'Fair'},
+];
+document.getElementById('w-date').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+document.getElementById('w-hum').innerHTML  = '72<span class="text-white"> %</span>';
+document.getElementById('w-wind').innerHTML = '18<span class="text-white"> km/h</span>';
+document.getElementById('w-uv').innerHTML   = '6 <span class="text-white">Moderate</span>';
+document.getElementById('w-vis').innerHTML  = '10<span class="text-white"> km</span>';
+document.getElementById('w-pres').innerHTML = '1008<span class="text-white"> hPa</span>';
+document.getElementById('farm-advisory').innerHTML = [
+  '🌧️ Rain expected Tue–Wed. Delay spraying.',
+  '☀️ Good drying weather Thu–Sat.',
+  '💧 Irrigate Sat–Sun if no rain.',
+  '🌡️ Temperature optimal for Rabi crops.',
+  '⚠️ Strong winds expected today — avoid spraying.'
+].map(a=>`<p class="mb-1">${a}</p>`).join('');
+
+document.getElementById('forecast-row').innerHTML = FORECAST.map(f=>`
+  <div class="col">
+    <div class="stat-card text-center p-3">
+      <div class="text-white small fw-600">${f.day}</div>
+      <div style="font-size:32px;margin:8px 0">${f.icon}</div>
+      <div class="text-white fw-700">${f.hi}°</div>
+      <div class="text-white small">${f.lo}°</div>
+      <div class="text-info small mt-1">💧${f.rain}%</div>
+    </div>
+  </div>`).join('');
+
+new Chart(document.getElementById('weatherChart'),{
+  type:'line',
+  data:{
+    labels:FORECAST.map(f=>f.day),
+    datasets:[
+      {label:'High °C',data:FORECAST.map(f=>f.hi),borderColor:'#ff9800',backgroundColor:'rgba(255,152,0,.15)',tension:.4,fill:true,yAxisID:'y'},
+      {label:'Low °C', data:FORECAST.map(f=>f.lo),borderColor:'#00b4d8',backgroundColor:'rgba(0,180,216,.1)',tension:.4,fill:true,yAxisID:'y'},
+      {label:'Rain %', data:FORECAST.map(f=>f.rain),borderColor:'#4fc3f7',backgroundColor:'rgba(79,195,247,.1)',tension:.4,borderDash:[5,5],yAxisID:'y1'}
+    ]
+  },
+  options:{responsive:true,plugins:{legend:{labels:{color:'#90a4ae'}}},scales:{
+    x:{ticks:{color:'#90a4ae'},grid:{color:'#1e3a50'}},
+    y:{ticks:{color:'#90a4ae'},grid:{color:'#1e3a50'}},
+    y1:{position:'right',ticks:{color:'#90a4ae',callback:v=>v+'%'},grid:{display:false}}
+  }}
+});
+</script>
+{% endblock %}

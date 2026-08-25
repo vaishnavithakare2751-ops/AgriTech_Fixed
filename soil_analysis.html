@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Soil Analysis - AgriTech{% endblock %}
+{% block page_title %}🧱 Soil Analysis{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4 fade-in-up">
+  <div class="col-md-3"><div class="stat-card"><div class="card-icon" style="background:rgba(0,200,81,.15)">🌿</div><div class="card-val text-success" id="avg-n">—</div><div class="card-lbl">Avg Nitrogen (mg/kg)</div></div></div>
+  <div class="col-md-3"><div class="stat-card"><div class="card-icon" style="background:rgba(244,67,54,.15)">⚗️</div><div class="card-val text-danger" id="avg-p">—</div><div class="card-lbl">Avg Phosphorus</div></div></div>
+  <div class="col-md-3"><div class="stat-card"><div class="card-icon" style="background:rgba(255,193,7,.15)">🔋</div><div class="card-val text-warning" id="avg-k">—</div><div class="card-lbl">Avg Potassium</div></div></div>
+  <div class="col-md-3"><div class="stat-card"><div class="card-icon" style="background:rgba(0,123,255,.15)">🧪</div><div class="card-val text-info" id="avg-ph">—</div><div class="card-lbl">Avg pH</div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8 fade-in-up delay-1">
+    <div class="chart-card mb-4">
+      <h6 class="text-white fw-600 mb-3">📈 NPK Trend (Last 50 readings)</h6>
+      <canvas id="soilNPK" height="120"></canvas>
+    </div>
+    <div class="chart-card">
+      <h6 class="text-white fw-600 mb-3">🧪 pH & Rainfall Trend</h6>
+      <canvas id="soilPH" height="100"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="chart-card mb-4 fade-in-up delay-2">
+      <h6 class="text-white fw-600 mb-3">📊 NPK Distribution</h6>
+      <canvas id="npkPie" height="180"></canvas>
+    </div>
+    <div class="chart-card fade-in-up delay-3" style="background:rgba(0,200,81,.05)">
+      <h6 class="text-success fw-600 mb-3">🌱 Fertilizer Recommendations</h6>
+      <div id="fert-reco" class="text-white small">
+        <p>📊 Analysis in progress...</p>
+        <p>Connect sensor to get personalized recommendations.</p>
+      </div>
+    </div>
+    <div class="chart-card mt-4">
+      <h6 class="text-white fw-600 mb-3">📋 pH Scale Guide</h6>
+      {% for ph,lbl,c in [(3.5,'Very Acidic','#f44336'),(5,'Acidic','#ff9800'),(6.5,'Optimal','#00c851'),(7.5,'Alkaline','#2196f3'),(9,'Very Alkaline','#9c27b0')] %}
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <div style="width:28px;height:14px;border-radius:4px;background:{{ c }}"></div>
+        <span class="text-white small">pH {{ ph }} — {{ lbl }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const soilData = {{ data | tojson }};
+if(soilData.length){
+  const avg = k => (soilData.reduce((s,r)=>s+(r[k]||0),0)/soilData.length).toFixed(1);
+  document.getElementById('avg-n').textContent = avg('nitrogen');
+  document.getElementById('avg-p').textContent = avg('phosphorus');
+  document.getElementById('avg-k').textContent = avg('potassium');
+  document.getElementById('avg-ph').textContent= avg('soil_ph');
+  const labels = soilData.map((_,i)=>'#'+(i+1));
+  new Chart(document.getElementById('soilNPK'),{type:'line',data:{labels,datasets:[
+    {label:'N',data:soilData.map(r=>r.nitrogen),borderColor:'#00c851',tension:.4,fill:false},
+    {label:'P',data:soilData.map(r=>r.phosphorus),borderColor:'#f44336',tension:.4,fill:false},
+    {label:'K',data:soilData.map(r=>r.potassium),borderColor:'#ffc107',tension:.4,fill:false}
+  ]},options:{responsive:true,plugins:{legend:{labels:{color:'#90a4ae'}}},scales:{x:{ticks:{color:'#90a4ae'},grid:{color:'#1e3a50'}},y:{ticks:{color:'#90a4ae'},grid:{color:'#1e3a50'}}}}});
+  new Chart(document.getElementById('soilPH'),{type:'line',data:{labels,datasets:[
+    {label:'pH',data:soilData.map(r=>r.soil_ph),borderColor:'#ab47bc',tension:.4,fill:true,backgroundColor:'rgba(171,71,188,.1)'},
+    {label:'Rainfall',data:soilData.map(r=>r.rainfall),borderColor:'#4fc3f7',tension:.4,fill:true,backgroundColor:'rgba(79,195,247,.1)',yAxisID:'y1'}
+  ]},options:{responsive:true,plugins:{legend:{labels:{color:'#90a4ae'}}},scales:{
+    x:{ticks:{color:'#90a4ae'},grid:{color:'#1e3a50'}},
+    y:{ticks:{color:'#90a4ae'},grid:{color:'#1e3a50'}},
+    y1:{position:'right',ticks:{color:'#90a4ae'},grid:{display:false}}
+  }}});
+  const avgN=parseFloat(avg('nitrogen')),avgP=parseFloat(avg('phosphorus')),avgK=parseFloat(avg('potassium'));
+  new Chart(document.getElementById('npkPie'),{type:'doughnut',data:{labels:['Nitrogen','Phosphorus','Potassium'],datasets:[{data:[avgN,avgP,avgK],backgroundColor:['rgba(0,200,81,.7)','rgba(244,67,54,.7)','rgba(255,193,7,.7)'],borderColor:['#00c851','#f44336','#ffc107'],borderWidth:2}]},options:{responsive:true,plugins:{legend:{labels:{color:'#90a4ae'}}}}});
+  let reco=[];
+  if(avgN<40) reco.push('⚠️ Low N: Apply 60–80 kg Urea/ha');
+  else reco.push('✅ Nitrogen is adequate');
+  if(avgP<20) reco.push('⚠️ Low P: Apply Single Super Phosphate');
+  else reco.push('✅ Phosphorus is good');
+  if(avgK<30) reco.push('⚠️ Low K: Apply MOP @ 40 kg/ha');
+  else reco.push('✅ Potassium sufficient');
+  document.getElementById('fert-reco').innerHTML = reco.map(r=>`<p class="mb-2">${r}</p>`).join('');
+} else {
+  ['soilNPK','soilPH','npkPie'].forEach(id=>{ const el=document.getElementById(id); if(el)el.style.display='none'; });
+  document.querySelectorAll('.chart-card canvas').forEach(c=>c.parentElement.insertAdjacentHTML('beforeend','<p class="text-white text-center py-4">⏳ No sensor data yet. Connect ESP32 to see charts.</p>'));
+}
+</script>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Irrigation Management - AgriTech{% endblock %}
+{% block page_title %}💧 Irrigation Management{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8 fade-in-up">
+    <div class="chart-card mb-4">
+      <h5 class="text-white fw-700 mb-3">💧 Smart Irrigation Schedule</h5>
+      <div class="table-responsive">
+        <table class="table table-dark mb-0">
+          <thead><tr><th>Crop</th><th>Stage</th><th>Water Req.</th><th>Next Irrigation</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for crop,stage,water,nxt,status,cls in [
+              ('Rice','Tillering','50mm/week','Today 6 AM','Active','badge-green'),
+              ('Wheat','Booting','25mm/week','Tomorrow','Scheduled','badge-orange'),
+              ('Cotton','Boll Formation','35mm/week','2 days','Scheduled','badge-orange'),
+              ('Sugarcane','Formative','60mm/week','Today 5 PM','Active','badge-green'),
+              ('Soybean','Flowering','30mm/week','3 days','Pending','badge-red'),
+            ] %}
+            <tr>
+              <td class="text-white fw-600">{{ crop }}</td>
+              <td class="text-white">{{ stage }}</td>
+              <td class="text-info">{{ water }}</td>
+              <td class="text-warning">{{ nxt }}</td>
+              <td><span class="{{ cls }}">{{ status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h6 class="text-white fw-600 mb-3">📊 Weekly Water Usage (mm)</h6>
+      <canvas id="irrChart" height="100"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="chart-card mb-4 fade-in-up delay-1">
+      <h6 class="text-success fw-600 mb-3">💡 Irrigation Tips</h6>
+      {% for tip in ['Irrigate early morning (5–8 AM) to reduce evaporation','Use drip irrigation to save 40–60% water','Monitor soil moisture with sensor before irrigating','Avoid waterlogging — check drainage first','Mulching reduces water requirement by 25%'] %}
+      <div class="d-flex gap-2 mb-3">
+        <span>💧</span><p class="text-white small mb-0">{{ tip }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="chart-card fade-in-up delay-2">
+      <h6 class="text-white fw-600 mb-3">🔋 Soil Moisture Gauge</h6>
+      <div class="text-center py-3">
+        <div style="font-size:64px" id="moisture-icon">🌱</div>
+        <h3 class="text-success fw-700" id="moisture-val">—%</h3>
+        <p class="text-white small">Current Soil Moisture</p>
+        <div class="sensor-bar" style="height:16px;margin-top:8px">
+          <div class="sensor-bar-fill" id="moisture-bar" style="width:0%;background:linear-gradient(90deg,#00b4d8,#0077b6)"></div>
+        </div>
+        <p class="text-white small mt-2" id="moisture-advice">Connect sensor for reading</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+new Chart(document.getElementById('irrChart'),{type:'bar',data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[
+  {label:'Rice',data:[52,48,55,50,60,45,50],backgroundColor:'rgba(0,180,216,.6)',borderColor:'#00b4d8',borderWidth:1},
+  {label:'Wheat',data:[22,25,20,28,24,22,26],backgroundColor:'rgba(0,200,81,.5)',borderColor:'#00c851',borderWidth:1},
+  {label:'Cotton',data:[35,30,38,32,36,28,34],backgroundColor:'rgba(255,193,7,.5)',borderColor:'#ffc107',borderWidth:1}
+]},options:{responsive:true,plugins:{legend:{labels:{color:'#90a4ae'}}},scales:{x:{ticks:{color:'#90a4ae'},grid:{color:'#1e3a50'}},y:{ticks:{color:'#90a4ae'},grid:{color:'#1e3a50'}}}}});
+fetch('/api/latest-sensor').then(r=>r.json()).then(d=>{
+  const m = d.soil_moisture||0;
+  document.getElementById('moisture-val').textContent = m+'%';
+  document.getElementById('moisture-bar').style.width = m+'%';
+  document.getElementById('moisture-advice').textContent = m<30?'⚠️ Low moisture — irrigate now':m<60?'✅ Moisture optimal':'💧 Excess moisture — check drainage';
+});
+</script>
+{% endblock %}

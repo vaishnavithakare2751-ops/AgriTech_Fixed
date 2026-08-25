@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Admin Sensor Logs - AgriTech{% endblock %}
+{% block page_title %}📡 Sensor Data Logs{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h5 class="text-white fw-700 mb-0">ESP32 Sensor Readings</h5>
+    <p class="text-white small mb-0">Showing last 100 of <span class="text-info fw-600">{{ total }}</span> total records</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-danger btn-sm" onclick="clearLogs()"><i class="fas fa-trash me-1"></i>Clear All Logs</button>
+    <a href="{{ url_for('admin') }}" class="btn btn-sm btn-outline-secondary">← Back to Admin</a>
+  </div>
+</div>
+<div id="alert-box" style="display:none" class="mb-3"></div>
+<div class="chart-card fade-in-up">
+  {% if sensors %}
+  <div class="table-responsive">
+    <table class="table table-dark table-hover mb-0">
+      <thead>
+        <tr>
+          <th class="text-white">#</th>
+          <th class="text-white">🌿 N</th>
+          <th class="text-white">⚗️ P</th>
+          <th class="text-white">🔋 K</th>
+          <th class="text-white">🌡️ Temp</th>
+          <th class="text-white">💧 Hum%</th>
+          <th class="text-white">🧪 pH</th>
+          <th class="text-white">🌧️ Rain</th>
+          <th class="text-white">⚡ EC</th>
+          <th class="text-white">💧 Moisture</th>
+          <th class="text-white">⏰ Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sensors %}
+        <tr>
+          <td class="text-white">{{ loop.index }}</td>
+          <td><span class="badge-green">{{ s.nitrogen or '—' }}</span></td>
+          <td><span class="badge-orange">{{ s.phosphorus or '—' }}</span></td>
+          <td><span style="background:rgba(255,193,7,.15);color:#ffc107;border:1px solid rgba(255,193,7,.3);border-radius:6px;padding:2px 8px;font-size:12px">{{ s.potassium or '—' }}</span></td>
+          <td class="text-white">{{ s.temperature or '—' }}°C</td>
+          <td class="text-white">{{ s.humidity or '—' }}%</td>
+          <td class="text-white">{{ s.soil_ph or '—' }}</td>
+          <td class="text-white">{{ s.rainfall or '—' }}mm</td>
+          <td class="text-white">{{ s.ec or '—' }}</td>
+          <td class="text-white">{{ s.soil_moisture or '—' }}%</td>
+          <td class="text-white small">{{ s.timestamp or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <div style="font-size:60px;opacity:.3">📡</div>
+    <h5 class="text-white mt-3">No sensor data yet</h5>
+    <p class="text-white small">Connect your ESP32 and send data to start recording.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function clearLogs(){
+  if(!confirm('Clear ALL sensor logs? This cannot be undone.'))return;
+  fetch('/admin/sensors/clear',{method:'POST'})
+  .then(r=>r.json()).then(res=>{
+    if(res.status==='ok'){
+      const b=document.getElementById('alert-box');
+      b.innerHTML='<div class="alert alert-success py-2 small">All sensor logs cleared.</div>';
+      b.style.display='block';
+      setTimeout(()=>location.reload(),1500);
+    }
+  }).catch(e=>alert('Error: '+e.message));
+}
+</script>
+{% endblock %}

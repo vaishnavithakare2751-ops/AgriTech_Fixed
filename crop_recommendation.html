@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% block title %}Crop Recommendation - AgriTech{% endblock %}
+{% block page_title %}🤖 AI Crop Recommendation{% endblock %}
+{% block extra_style %}
+.result-card{background:var(--card2);border:1px solid var(--border);border-radius:16px;padding:28px;display:none}
+.crop-emoji{font-size:80px;animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.confidence-bar{height:8px;border-radius:4px;background:var(--border);overflow:hidden}
+.confidence-fill{height:100%;background:var(--gradient);border-radius:4px;transition:width 1.5s ease}
+.input-group-icon{background:rgba(0,200,81,.1);border:1px solid var(--border);border-right:none;color:var(--primary);border-radius:10px 0 0 10px;padding:0 14px;display:flex;align-items:center}
+.sensor-fill-btn{background:rgba(0,123,255,.1);border:1px solid rgba(0,123,255,.3);color:#4fc3f7;border-radius:8px;padding:4px 12px;font-size:12px;cursor:pointer}
+.sensor-fill-btn:hover{background:rgba(0,123,255,.2)}
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <!-- Input Form -->
+  <div class="col-lg-5">
+    <div class="chart-card fade-in-up">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="text-white fw-700 mb-0">🌱 Soil & Climate Input</h5>
+        <button class="sensor-fill-btn" onclick="fillFromSensor()">
+          <i class="fas fa-satellite-dish me-1"></i>Auto-fill from ESP32
+        </button>
+      </div>
+      <p class="text-white small mb-4">Enter values manually or click "Auto-fill from ESP32" to use live sensor data.</p>
+
+      <div id="sensor-status" class="mb-3" style="display:none">
+        <div class="d-flex align-items-center gap-2 p-2" style="background:rgba(0,200,81,.1);border-radius:8px;font-size:12px;color:#00c851">
+          <div class="dot"></div><span id="sensor-status-text"></span>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" data-translate="Nitrogen">🌿 Nitrogen (N) mg/kg</label>
+        <input type="number" class="form-control" id="inp-N" placeholder="e.g. 80" min="0" max="200">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" data-translate="Phosphorus">⚗️ Phosphorus (P) mg/kg</label>
+        <input type="number" class="form-control" id="inp-P" placeholder="e.g. 40" min="0" max="200">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" data-translate="Potassium">🔋 Potassium (K) mg/kg</label>
+        <input type="number" class="form-control" id="inp-K" placeholder="e.g. 40" min="0" max="300">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" data-translate="Temperature">🌡️ Temperature (°C)</label>
+        <input type="number" class="form-control" id="inp-temp" placeholder="e.g. 25" min="-10" max="60">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" data-translate="Humidity">💧 Humidity (%)</label>
+        <input type="number" class="form-control" id="inp-hum" placeholder="e.g. 70" min="0" max="100">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">🧪 Soil pH</label>
+        <input type="number" class="form-control" id="inp-ph" placeholder="e.g. 6.5" step="0.1" min="0" max="14">
+      </div>
+      <div class="mb-4">
+        <label class="form-label" data-translate="Rainfall">🌧️ Rainfall (mm)</label>
+        <input type="number" class="form-control" id="inp-rain" placeholder="e.g. 100" min="0" max="500">
+      </div>
+      <button class="btn btn-primary w-100 py-3 fs-5" onclick="predictCrop()" id="predict-btn">
+        <i class="fas fa-magic me-2"></i><span data-translate="Predict">Predict Best Crop</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="col-lg-7">
+    <!-- Placeholder -->
+    <div id="result-placeholder" class="chart-card text-center py-5 fade-in-up delay-1">
+      <div style="font-size:80px;margin-bottom:16px;opacity:.4">🤖</div>
+      <h5 class="text-white fw-600">Enter soil values to get AI recommendation</h5>
+      <p class="text-white small">Our ML model (Random Forest, 87% accuracy) analyzes N, P, K, pH, Temperature, Humidity & Rainfall to recommend the best crop for your field.</p>
+    </div>
+
+    <!-- Results Card -->
+    <div id="result-card" class="result-card fade-in-up">
+      <div class="text-center mb-4">
+        <div class="crop-emoji" id="result-emoji">🌾</div>
+        <h2 class="text-white fw-800 text-capitalize mt-2" id="result-crop">—</h2>
+        <span class="badge-green fs-5 px-3 py-2" id="result-conf">—% confidence</span>
+      </div>
+      <!-- Confidence bar -->
+      <div class="mb-4">
+        <div class="d-flex justify-content-between mb-1"><span class="text-white small">Model Confidence</span><span class="text-success small fw-600" id="conf-label">—%</span></div>
+        <div class="confidence-bar"><div class="confidence-fill" id="conf-bar" style="width:0%"></div></div>
+      </div>
+      <!-- Top 3 -->
+      <h6 class="text-white fw-600 mb-3">🏆 Top 3 Recommendations</h6>
+      <div id="top3-list" class="mb-4"></div>
+      <!-- Crop Info -->
+      <div id="crop-info-box" style="background:rgba(0,200,81,.07);border:1px solid rgba(0,200,81,.2);border-radius:12px;padding:16px">
+        <h6 class="text-success fw-600 mb-3">📋 Crop Details</h6>
+        <div class="row g-2 text-center" id="crop-details"></div>
+      </div>
+      <!-- Advice -->
+      <div id="soil-advice-box" class="mt-3" style="display:none;background:rgba(255,193,7,.07);border:1px solid rgba(255,193,7,.2);border-radius:12px;padding:16px">
+        <h6 class="fw-600 mb-2" style="color:#ffc107">💡 Soil Health Advice</h6>
+        <div id="soil-advice-list"></div>
+      </div>
+      <button class="btn btn-outline-primary w-100 mt-3" onclick="resetForm()">
+        <i class="fas fa-redo me-2"></i>Try Another
+      </button>
+    </div>
+
+    <!-- Crop Reference -->
+    <div class="chart-card mt-4 fade-in-up delay-2">
+      <h6 class="text-white fw-600 mb-3">📚 Supported Crops Reference</h6>
+      <div class="row g-2">
+        {% set crops = [('🌾','Rice'),('🌾','Wheat'),('🌽','Maize'),('🫘','Chickpea'),('🫘','Lentil'),('🍌','Banana'),('🥭','Mango'),('🍇','Grapes'),('🍉','Watermelon'),('🥥','Coconut'),('🌿','Cotton'),('☕','Coffee'),('🍊','Orange'),('🍈','Papaya'),('🍎','Apple')] %}
+        {% for icon, crop in crops %}
+        <div class="col-4 col-md-3 col-lg-2">
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center;font-size:12px">
+            <div>{{ icon }}</div><div class="text-white mt-1">{{ crop }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const CROP_EMOJI = {
+  rice:'🌾',wheat:'🌾',maize:'🌽',chickpea:'🫘',kidneybeans:'🫘',pigeonpeas:'🫘',
+  mothbeans:'🫘',mungbean:'🫘',blackgram:'🫘',lentil:'🫘',pomegranate:'🍎',
+  banana:'🍌',mango:'🥭',grapes:'🍇',watermelon:'🍉',muskmelon:'🍈',
+  apple:'🍎',orange:'🍊',papaya:'🍈',coconut:'🥥',cotton:'🌿',jute:'🌿',coffee:'☕'
+};
+
+function fillFromSensor(){
+  const s = document.getElementById('sensor-status');
+  const st= document.getElementById('sensor-status-text');
+  s.style.display='block';
+  st.textContent='Fetching ESP32 sensor data...';
+  fetch('/api/latest-sensor').then(r=>r.json()).then(d=>{
+    if(d.nitrogen===0 && d.phosphorus===0){
+      st.textContent='⚠️ No live sensor data yet. Connect ESP32 first.';
+      return;
+    }
+    document.getElementById('inp-N').value    = d.nitrogen;
+    document.getElementById('inp-P').value    = d.phosphorus;
+    document.getElementById('inp-K').value    = d.potassium;
+    document.getElementById('inp-temp').value = d.temperature;
+    document.getElementById('inp-hum').value  = d.humidity;
+    document.getElementById('inp-ph').value   = d.soil_ph;
+    document.getElementById('inp-rain').value = d.rainfall;
+    st.textContent = '✅ Auto-filled from ESP32 sensor! (' + d.timestamp + ')';
+  }).catch(()=>{ st.textContent='❌ Could not reach server.'; });
+}
+
+function predictCrop(){
+  const N    = parseFloat(document.getElementById('inp-N').value);
+  const P    = parseFloat(document.getElementById('inp-P').value);
+  const K    = parseFloat(document.getElementById('inp-K').value);
+  const temp = parseFloat(document.getElementById('inp-temp').value);
+  const hum  = parseFloat(document.getElementById('inp-hum').value);
+  const ph   = parseFloat(document.getElementById('inp-ph').value);
+  const rain = parseFloat(document.getElementById('inp-rain').value);
+  if([N,P,K,temp,hum,ph,rain].some(isNaN)){
+    alert('Please fill all fields correctly.'); return;
+  }
+  const btn = document.getElementById('predict-btn');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Analyzing...';
+  btn.disabled = true;
+  Promise.all([
+    fetch('/api/predict-crop',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({N,P,K,temperature:temp,humidity:hum,ph,rainfall:rain})}),
+    fetch('/api/soil-advice', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ph,N,P,K})})
+  ]).then(([r1,r2])=>Promise.all([r1.json(),r2.json()])).then(([res,adv])=>{
+    btn.innerHTML='<i class="fas fa-magic me-2"></i>Predict Best Crop';
+    btn.disabled=false;
+    if(res.status!=='ok'){ alert('Error: '+res.msg); return; }
+    document.getElementById('result-placeholder').style.display='none';
+    const rc = document.getElementById('result-card');
+    rc.style.display='block';
+    document.getElementById('result-emoji').textContent = CROP_EMOJI[res.crop]||'🌱';
+    document.getElementById('result-crop').textContent  = res.crop.charAt(0).toUpperCase()+res.crop.slice(1);
+    document.getElementById('result-conf').textContent  = res.confidence+'% confidence';
+    document.getElementById('conf-label').textContent   = res.confidence+'%';
+    document.getElementById('conf-bar').style.width     = res.confidence+'%';
+    // top 3
+    document.getElementById('top3-list').innerHTML = res.top3.map((c,i)=>`
+      <div class="d-flex align-items-center gap-3 mb-2 p-2" style="background:var(--card);border-radius:8px">
+        <span style="font-size:20px">${i===0?'🥇':i===1?'🥈':'🥉'}</span>
+        <span class="text-capitalize text-white fw-500 flex-grow-1">${c.crop}</span>
+        <div style="width:120px"><div class="confidence-bar"><div class="confidence-fill" style="width:${c.confidence}%"></div></div></div>
+        <span class="text-success small fw-600">${c.confidence}%</span>
+      </div>`).join('');
+    // crop info
+    const info = res.info || {};
+    document.getElementById('crop-details').innerHTML = [
+      {icon:'📅',label:'Season',val:info.season||'—'},
+      {icon:'💧',label:'Water Need',val:info.water||'—'},
+      {icon:'🌡️',label:'Temperature',val:info.temp||'—'},
+      {icon:'📆',label:'Duration',val:info.days?(info.days+' days'):'—'}
+    ].map(x=>`<div class="col-6 col-md-3">
+      <div style="background:var(--card);border-radius:8px;padding:10px">
+        <div>${x.icon}</div><div class="text-success small fw-600">${x.label}</div>
+        <div class="text-white small">${x.val}</div>
+      </div></div>`).join('');
+    // soil advice
+    if(adv.advice && adv.advice.length){
+      document.getElementById('soil-advice-box').style.display='block';
+      document.getElementById('soil-advice-list').innerHTML = adv.advice.map(a=>`<p class="small text-white mb-1">${a}</p>`).join('');
+    }
+    rc.scrollIntoView({behavior:'smooth',block:'start'});
+  }).catch(e=>{ btn.innerHTML='<i class="fas fa-magic me-2"></i>Predict Best Crop'; btn.disabled=false; alert('Server error: '+e); });
+}
+
+function resetForm(){
+  document.getElementById('result-card').style.display='none';
+  document.getElementById('result-placeholder').style.display='block';
+  document.getElementById('inp-N').value='';
+}
+</script>
+{% endblock %}

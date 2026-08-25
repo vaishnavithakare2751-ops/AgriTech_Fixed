@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% block title %}AgriTech - Smart Farming Platform{% endblock %}
+{% block page_title %}🌿 AgriTech - Smart Farming Platform{% endblock %}
+{% block extra_style %}
+.hero{min-height:88vh;display:flex;align-items:center;position:relative;overflow:hidden;background:linear-gradient(135deg,#0a1628 0%,#0d2137 50%,#0a1628 100%)}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 60% 40%,rgba(0,200,81,.12) 0%,transparent 70%),radial-gradient(ellipse at 20% 80%,rgba(0,123,255,.08) 0%,transparent 60%)}
+.floating{animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+.hero-title{font-family:'Poppins',sans-serif;font-size:clamp(36px,5vw,64px);font-weight:800;line-height:1.1}
+.gradient-text{background:linear-gradient(135deg,#00c851,#00b4d8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.feature-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;transition:.35s;cursor:pointer;text-decoration:none;display:block;color:inherit}
+.feature-card:hover{transform:translateY(-8px);border-color:var(--primary);box-shadow:0 20px 60px rgba(0,200,81,.2);color:inherit}
+.feature-icon{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:16px}
+.stats-section{background:linear-gradient(135deg,rgba(0,200,81,.08),rgba(0,123,255,.08));border:1px solid var(--border);border-radius:24px;padding:40px}
+.particle{position:absolute;border-radius:50%;pointer-events:none;animation:drift linear infinite}
+@keyframes drift{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(-100vh) rotate(720deg);opacity:0}}
+.sensor-mini{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.sensor-mini .val{font-size:20px;font-weight:700;color:#00c851}
+{% endblock %}
+{% block content %}
+<!-- Particles -->
+<div id="particles-hero" style="position:fixed;inset:0;pointer-events:none;z-index:0"></div>
+
+<!-- HERO -->
+<section class="hero fade-in-up" style="margin:-28px -28px 0;border-radius:0">
+  <div class="hero-bg"></div>
+  <div class="container-fluid px-5" style="position:relative;z-index:1">
+    <div class="row align-items-center min-vh-75">
+      <div class="col-lg-6">
+        <div class="badge badge-green mb-3 fs-12">🛰️ ESP32 IoT + AI Powered</div>
+        <h1 class="hero-title text-white mb-4">
+          Smart <span class="gradient-text">AgriTech</span><br>for Modern Farmers
+        </h1>
+        <p class="text-white fs-5 mb-5" style="max-width:500px">
+          Real-time soil monitoring with 7-in-1 NPK sensor + AI crop recommendation + plant disease detection. Grow smarter. Earn more. 🌱
+        </p>
+        <div class="d-flex gap-3 flex-wrap mb-5">
+          <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg px-5">
+            <i class="fas fa-tachometer-alt me-2"></i>Live Dashboard
+          </a>
+          <a href="{{ url_for('crop_recommendation') }}" class="btn btn-outline-primary btn-lg px-5">
+            <i class="fas fa-seedling me-2"></i>Get AI Advice
+          </a>
+        </div>
+        <!-- Live mini sensors -->
+        <div class="row g-2" id="hero-sensors">
+          <div class="col-6 col-md-3"><div class="sensor-mini"><span>🌡️</span><div><div class="val" id="h-temp">—</div><small class="text-white">Temp °C</small></div></div></div>
+          <div class="col-6 col-md-3"><div class="sensor-mini"><span>💧</span><div><div class="val" id="h-hum">—</div><small class="text-white">Humidity %</small></div></div></div>
+          <div class="col-6 col-md-3"><div class="sensor-mini"><span>🧪</span><div><div class="val" id="h-ph">—</div><small class="text-white">Soil pH</small></div></div></div>
+          <div class="col-6 col-md-3"><div class="sensor-mini"><span>🌧️</span><div><div class="val" id="h-rain">—</div><small class="text-white">Rain mm</small></div></div></div>
+        </div>
+      </div>
+      <div class="col-lg-6 d-none d-lg-flex justify-content-center">
+        <div class="floating" style="font-size:200px;text-align:center;filter:drop-shadow(0 0 60px rgba(0,200,81,.4))">🌾</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="my-5 fade-in-up delay-1">
+  <div class="stats-section">
+    <div class="row text-center g-4">
+      <div class="col-6 col-md-3"><div class="fw-700 fs-1 text-success">23+</div><div class="text-white">Crops Supported</div></div>
+      <div class="col-6 col-md-3"><div class="fw-700 fs-1 text-info">7-in-1</div><div class="text-white">NPK Soil Sensor</div></div>
+      <div class="col-6 col-md-3"><div class="fw-700 fs-1 text-warning">87%</div><div class="text-white">ML Accuracy</div></div>
+      <div class="col-6 col-md-3"><div class="fw-700 fs-1 text-danger">Real-time</div><div class="text-white">ESP32 Data Feed</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="mb-5 fade-in-up delay-2">
+  <h2 class="fw-700 text-white mb-2 text-center">Everything a Smart Farmer Needs</h2>
+  <p class="text-white text-center mb-5">Complete agri-tech solution from seed to market</p>
+  <div class="row g-4">
+    <div class="col-md-4 col-lg-3">
+      <a href="{{ url_for('dashboard') }}" class="feature-card">
+        <div class="feature-icon" style="background:rgba(0,200,81,.15)">📊</div>
+        <h6 class="text-white fw-600">Live Sensor Dashboard</h6>
+        <p class="text-white small">N, P, K, pH, Temperature, Humidity & Rainfall — all live from ESP32 sensor with real-time graphs.</p>
+      </a>
+    </div>
+    <div class="col-md-4 col-lg-3">
+      <a href="{{ url_for('crop_recommendation') }}" class="feature-card">
+        <div class="feature-icon" style="background:rgba(0,123,255,.15)">🤖</div>
+        <h6 class="text-white fw-600">AI Crop Recommendation</h6>
+        <p class="text-white small">ML model (Random Forest) recommends best crop based on soil & climate conditions with confidence scores.</p>
+      </a>
+    </div>
+    <div class="col-md-4 col-lg-3">
+      <a href="{{ url_for('disease_detection') }}" class="feature-card">
+        <div class="feature-icon" style="background:rgba(255,107,53,.15)">🔬</div>
+        <h6 class="text-white fw-600">Plant Disease Detection</h6>
+        <p class="text-white small">Upload a leaf photo from your gallery. AI detects disease type, severity, and provides remedy instantly.</p>
+      </a>
+    </div>
+    <div class="col-md-4 col-lg-3">
+      <a href="{{ url_for('market_rates') }}" class="feature-card">
+        <div class="feature-icon" style="background:rgba(255,193,7,.15)">📈</div>
+        <h6 class="text-white fw-600">Market Price Tracker</h6>
+        <p class="text-white small">Live mandi rates for 15+ crops across Maharashtra markets. Know the best time and place to sell.</p>
+      </a>
+    </div>
+    <div class="col-md-4 col-lg-3">
+      <a href="{{ url_for('weather') }}" class="feature-card">
+        <div class="feature-icon" style="background:rgba(0,188,212,.15)">⛅</div>
+        <h6 class="text-white fw-600">Weather Advisory</h6>
+        <p class="text-white small">7-day forecast with farming-specific advice. Know when to spray, irrigate, or harvest.</p>
+      </a>
+    </div>
+    <div class="col-md-4 col-lg-3">
+      <a href="{{ url_for('soil_analysis') }}" class="feature-card">
+        <div class="feature-icon" style="background:rgba(121,85,72,.15)">🧱</div>
+        <h6 class="text-white fw-600">Soil Analysis Report</h6>
+        <p class="text-white small">Historical soil data charts. Track NPK trends over time and get fertilizer recommendations.</p>
+      </a>
+    </div>
+    <div class="col-md-4 col-lg-3">
+      <a href="{{ url_for('irrigation') }}" class="feature-card">
+        <div class="feature-icon" style="background:rgba(33,150,243,.15)">💧</div>
+        <h6 class="text-white fw-600">Irrigation Management</h6>
+        <p class="text-white small">Smart irrigation schedule based on soil moisture, crop type and rainfall data from sensors.</p>
+      </a>
+    </div>
+    <div class="col-md-4 col-lg-3">
+      <a href="{{ url_for('schemes') }}" class="feature-card">
+        <div class="feature-icon" style="background:rgba(156,39,176,.15)">🏛️</div>
+        <h6 class="text-white fw-600">Government Schemes</h6>
+        <p class="text-white small">PM-KISAN, Soil Health Card, Fasal Bima Yojana and more — eligibility checker included.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="mb-5 fade-in-up delay-3">
+  <h2 class="fw-700 text-white mb-2 text-center">How It Works</h2>
+  <p class="text-white text-center mb-5">Automated end-to-end smart farming pipeline</p>
+  <div class="row g-4 text-center">
+    <div class="col-md-3">
+      <div class="stat-card h-100">
+        <div style="font-size:48px;margin-bottom:12px">🔌</div>
+        <h6 class="text-white fw-600">Step 1: Sensor in Soil</h6>
+        <p class="text-white small">Insert 7-in-1 NPK sensor into soil. ESP32 reads N, P, K, pH, Moisture, Temp & EC automatically.</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card h-100">
+        <div style="font-size:48px;margin-bottom:12px">📡</div>
+        <h6 class="text-white fw-600">Step 2: Data Sent via WiFi</h6>
+        <p class="text-white small">ESP32 posts sensor data to AgriTech server every 30 seconds via HTTP API over WiFi.</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card h-100">
+        <div style="font-size:48px;margin-bottom:12px">📊</div>
+        <h6 class="text-white fw-600">Step 3: Live Graphs</h6>
+        <p class="text-white small">Dashboard shows live NPK, pH, temperature, humidity & rainfall with auto-updating charts.</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card h-100">
+        <div style="font-size:48px;margin-bottom:12px">🤖</div>
+        <h6 class="text-white fw-600">Step 4: AI Recommendation</h6>
+        <p class="text-white small">ML model analyzes sensor data and recommends the best crop to grow for maximum yield.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script>
+// fetch live sensor data for hero mini cards
+function updateHeroSensors(){
+  fetch('/api/latest-sensor').then(r=>r.json()).then(d=>{
+    document.getElementById('h-temp').textContent = d.temperature || '—';
+    document.getElementById('h-hum').textContent  = d.humidity    || '—';
+    document.getElementById('h-ph').textContent   = d.soil_ph     || '—';
+    document.getElementById('h-rain').textContent = d.rainfall    || '—';
+  }).catch(()=>{});
+}
+updateHeroSensors();
+setInterval(updateHeroSensors, 8000);
+
+// Floating particles
+const pc = document.getElementById('particles-hero');
+for(let i=0;i<18;i++){
+  const p=document.createElement('div');
+  const sz=Math.random()*6+3;
+  p.style.cssText=`position:absolute;width:${sz}px;height:${sz}px;background:rgba(0,200,81,${Math.random()*.3+.05});left:${Math.random()*100}%;bottom:-20px;animation:drift ${Math.random()*15+10}s ${Math.random()*10}s linear infinite;border-radius:50%`;
+  pc.appendChild(p);
+}
+</script>
+{% endblock %}

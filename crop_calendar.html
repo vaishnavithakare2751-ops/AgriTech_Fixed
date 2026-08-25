@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Crop Calendar - AgriTech{% endblock %}
+{% block page_title %}📅 Crop Calendar{% endblock %}
+{% block content %}
+<div class="chart-card mb-4 fade-in-up">
+  <h5 class="text-white fw-700 mb-1">Maharashtra Crop Calendar</h5>
+  <p class="text-white small mb-4">Sowing, growing, and harvesting schedule for major crops</p>
+  <div class="table-responsive">
+    <table class="table table-dark mb-0" style="font-size:13px">
+      <thead>
+        <tr>
+          <th>Crop</th>
+          {% for m in ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}<th class="text-center">{{m}}</th>{% endfor %}
+          <th>Season</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% set CAL = {
+          'Rice':       [0,0,0,0,0,2,3,3,3,1,0,0],
+          'Wheat':      [3,3,1,0,0,0,0,0,0,2,3,3],
+          'Maize':      [0,0,0,0,0,2,3,3,1,0,0,0],
+          'Cotton':     [0,0,0,0,2,3,3,3,3,1,0,0],
+          'Soybean':    [0,0,0,0,0,2,3,3,1,0,0,0],
+          'Sugarcane':  [2,3,3,3,3,3,3,3,3,3,3,1],
+          'Onion':      [3,1,0,0,0,0,2,3,3,3,3,3],
+          'Tomato':     [2,3,3,1,0,0,2,3,3,3,3,2],
+          'Chickpea':   [3,1,0,0,0,0,0,0,0,2,3,3],
+          'Groundnut':  [0,0,0,0,2,3,3,3,1,0,0,0],
+          'Turmeric':   [0,0,0,2,3,3,3,3,3,3,3,1],
+          'Banana':     [3,3,3,3,3,3,3,3,3,3,3,3],
+        } %}
+        {% for crop, months in CAL.items() %}
+        <tr>
+          <td class="text-white fw-600">{{ crop }}</td>
+          {% for m in months %}
+          <td class="text-center">
+            {% if m == 2 %}<div style="background:#2ecc71;border-radius:4px;height:18px;width:28px;margin:auto" title="Sowing"></div>
+            {% elif m == 3 %}<div style="background:#00b4d8;border-radius:4px;height:18px;width:28px;margin:auto" title="Growing"></div>
+            {% elif m == 1 %}<div style="background:#ffc107;border-radius:4px;height:18px;width:28px;margin:auto" title="Harvest"></div>
+            {% else %}<div style="height:18px"></div>
+            {% endif %}
+          </td>
+          {% endfor %}
+          <td><span class="badge-green" style="font-size:10px">{{ 'Kharif' if months[6]==3 else 'Rabi' if months[11]==3 else 'Perennial' }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="d-flex gap-4 mt-3">
+    <div class="d-flex align-items-center gap-2"><div style="background:#2ecc71;border-radius:4px;width:20px;height:12px"></div><span class="text-white small">Sowing</span></div>
+    <div class="d-flex align-items-center gap-2"><div style="background:#00b4d8;border-radius:4px;width:20px;height:12px"></div><span class="text-whitw small">Growing</span></div>
+    <div class="d-flex align-items-center gap-2"><div style="background:#ffc107;border-radius:4px;width:20px;height:12px"></div><span class="text-white small">Harvest</span></div>
+  </div>
+</div>
+<div class="row g-4 fade-in-up delay-2">
+  {% for season,icon,period,crops in [
+    ('Kharif','🌧️','June – November','Rice, Maize, Cotton, Soybean, Groundnut, Jowar, Bajra'),
+    ('Rabi','❄️','October – March','Wheat, Chickpea, Mustard, Lentil, Pea, Onion'),
+    ('Zaid','☀️','March – June','Watermelon, Muskmelon, Cucumber, Bitter Gourd'),
+    ('Perennial','🌿','Year-round','Sugarcane, Banana, Coconut, Turmeric, Ginger'),
+  ] %}
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div style="font-size:36px;margin-bottom:8px">{{ icon }}</div>
+      <h6 class="text-white fw-600">{{ season }} Season</h6>
+      <div class="text-success small mb-2">{{ period }}</div>
+      <p class="text-white small mb-0">{{ crops }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
